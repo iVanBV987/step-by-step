@@ -21,7 +21,7 @@ func parseTraining(data string) (int, string, time.Duration, error) {
 	// TODO: реализовать функцию
 	slice := strings.Split(data, ",")
 	if len(slice) != 3 {
-		panic("ожидается ровно 3 значения")
+		return 0, "", 0, fmt.Errorf("ожидается ровно 3 значения")
 	}
 	stepsSTR := strings.TrimSpace(slice[0])
 	timeSTR := strings.TrimSpace(slice[2])
@@ -36,6 +36,9 @@ func parseTraining(data string) (int, string, time.Duration, error) {
 	duration, err := time.ParseDuration(timeSTR)
 	if err != nil {
 		return 0, "", 0, fmt.Errorf("ошибка при парсинге даты")
+	}
+	if duration <= 0 {
+		return 0, "", 0, fmt.Errorf("продолжительность должна быть больше нуля")
 	}
 	return steps, activity, duration, nil
 }
@@ -84,14 +87,15 @@ func TrainingInfo(data string, weight, height float64) (string, error) {
 			return "", err
 		}
 	default:
-		fmt.Println("неизвестный тип тренировки")
+		return "", fmt.Errorf("неизвестный тип тренировки: %s", activity)
 	}
+
 	result := fmt.Sprintf(
 		"Тип тренировки: %s\n"+
 			"Длительность: %.2f ч.\n"+
 			"Дистанция: %.2f км.\n"+
 			"Скорость: %.2f км/ч\n"+
-			"Сожгли калорий: %.2f",
+			"Сожгли калорий: %.2f\n",
 		activity, duration.Hours(), distation, speed, calories,
 	)
 	return result, nil
